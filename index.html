@@ -3,9 +3,67 @@
 <head>
   <meta charset="utf-8">
   <title>Montos mensuales</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 40px; color: #1B2A22; }
+    h1 { color: #1D4A34; font-size: 22px; margin: 0 0 16px; }
+    .kpis { display: flex; gap: 12px; margin-bottom: 20px; }
+    .kpi { border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 18px; min-width: 200px; }
+    .kpi small { color: #4A5951; display: block; }
+    .kpi b { font-size: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E6E2; }
+    th { background: #F7F8F6; color: #4A5951; font-size: 12px; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    a { color: #1D4A34; font-weight: 600; }
+  </style>
 </head>
 <body>
   <h1>Iniciativas de ahorro · Montos mensuales</h1>
-  <p>Página de prueba.</p>
+
+  <div class="kpis">
+    <div class="kpi"><small>Ahorro capturado a noviembre</small><b id="total-capturado">—</b></div>
+    <div class="kpi"><small>Plan acumulado a noviembre</small><b id="total-plan">—</b></div>
+    <div class="kpi"><small>Iniciativas registradas</small><b id="total-iniciativas">—</b></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Iniciativa</th>
+        <th>Área</th>
+        <th class="num">Plan acumulado</th>
+        <th class="num">Capturado</th>
+      </tr>
+    </thead>
+    <tbody id="filas"></tbody>
+  </table>
+
+  <script>
+    const formato = n => (n == null ? '—' : 'US$ ' + n.toLocaleString('es-PE'));
+
+    fetch('datos/iniciativas.json')
+      .then(r => r.json())
+      .then(datos => {
+        const lista = datos.iniciativas;
+
+        const totalPlan = lista.reduce((s, i) => s + (i.planAcumuladoNov || 0), 0);
+        const totalCap = lista.reduce((s, i) => s + (i.capturadoNov || 0), 0);
+
+        document.getElementById('total-plan').textContent = formato(totalPlan);
+        document.getElementById('total-capturado').textContent = formato(totalCap);
+        document.getElementById('total-iniciativas').textContent = lista.length;
+
+        document.getElementById('filas').innerHTML = lista.map(i => `
+          <tr>
+            <td>${i.codigo}</td>
+            <td><a href="ficha.html?codigo=${encodeURIComponent(i.codigo)}">${i.nombre}</a></td>
+            <td>${i.area}</td>
+            <td class="num">${formato(i.planAcumuladoNov)}</td>
+            <td class="num">${formato(i.capturadoNov)}</td>
+          </tr>
+        `).join('');
+      });
+  </script>
 </body>
 </html>
