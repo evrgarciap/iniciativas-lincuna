@@ -69,8 +69,8 @@
 </table>
 <p><button class="sec" id="agregarAccion">+ Agregar acción</button></p>
 
-<p><button id="guardar">Guardar y descargar JSON</button></p>
-<p class="nota">Al guardar se descarga <b>iniciativas.json</b>. Reemplaza el archivo de la carpeta <b>datos</b> con ese archivo y luego haz <b>git add .</b> y <b>git commit</b>.</p>
+<p><button id="guardar">Guardar</button></p>
+<p class="nota">Al guardar, los cambios se escriben directamente en <b>datos/iniciativas.json</b>. Recuerda hacer <b>git add .</b> y <b>git commit</b> al terminar.</p>
 
 <script>
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
@@ -181,11 +181,13 @@ $('guardar').addEventListener('click', () => {
   cargarSelector();
   $('selector').value = actual;
 
-  const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
-  const enlace = document.createElement('a');
-  enlace.href = URL.createObjectURL(blob);
-  enlace.download = 'iniciativas.json';
-  enlace.click();
+    fetch('/guardar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(datos)
+  })
+    .then(r => r.json())
+        .then(res => alert(res.ok ? '¡Listo! Los cambios quedaron guardados.' : 'No se pudo guardar: ' + res.error));
 });
 </script>
 </body>

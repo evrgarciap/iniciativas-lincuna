@@ -9,7 +9,7 @@
       "responsable": "Juber Villanueva",
       "gate": "L4",
       "tipo": "Productividad",
-      "planAcumuladoNov": 28314,
+      "planAcumuladoNov": 30300,
       "capturadoNov": 43081,
       "estatus": "En riesgo",
       "mensual": [
@@ -40,8 +40,8 @@
         },
         {
           "mes": "Jun",
-          "programado": null,
-          "capturado": null
+          "programado": 1000,
+          "capturado": 3000
         },
         {
           "mes": "Jul",
