@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Editar iniciativas</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 40px; color: #1B2A22; }
+  h1 { color: #1D4A34; font-size: 22px; margin: 0 0 16px; }
+  h2 { font-size: 16px; color: #1D4A34; margin: 24px 0 8px; }
+  label { display: block; font-size: 12px; color: #4A5951; margin: 10px 0 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #CDD3CD; border-radius: 8px; font: inherit; }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fila3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #E3E6E2; text-align: left; vertical-align: middle; }
+  th { background: #F7F8F6; color: #4A5951; font-size: 12px; }
+  button { background: #1D4A34; color: #F6F2E8; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  button.sec { background: #FFFFFF; color: #1D4A34; border: 1px solid #1D4A34; }
+  button.quitar { background: #A93626; padding: 4px 10px; }
+  .barra { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .nota { font-size: 12px; color: #77837C; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>Editar iniciativas</h1>
+
+<div class="barra">
+  <select id="selector" style="max-width: 560px"></select>
+  <button class="sec" id="nueva">+ Nueva iniciativa</button>
+</div>
+
+<div class="fila3">
+  <div><label>Código</label><input id="codigo"></div>
+  <div><label>Área</label>
+    <select id="area">
+      <option>Mina</option><option>Planta</option><option>Mantenimiento</option>
+      <option>Geología</option><option>Construcción</option><option>Productividad</option>
+    </select>
+  </div>
+  <div><label>Estatus</label>
+    <select id="estatus">
+      <option>En curso</option><option>En riesgo</option><option>Completada</option><option>Por confirmar</option>
+    </select>
+  </div>
+</div>
+
+<label>Nombre</label>
+<input id="nombre">
+
+<div class="fila">
+  <div><label>Responsable</label><input id="responsable"></div>
+  <div><label>Plan acumulado a noviembre (US$)</label><input id="planAcumuladoNov" type="number"></div>
+</div>
+<div class="fila">
+  <div><label>Capturado a noviembre (US$)</label><input id="capturadoNov" type="number"></div>
+  <div></div>
+</div>
+
+<h2>Montos mensuales</h2>
+<table>
+  <thead><tr><th>Mes</th><th>Programado (US$)</th><th>Capturado (US$)</th></tr></thead>
+  <tbody id="meses"></tbody>
+</table>
+
+<h2>Gestión del área</h2>
+<table>
+  <thead><tr><th>Fecha</th><th>Acción</th><th>Responsable</th><th>Estado</th><th></th></tr></thead>
+  <tbody id="acciones"></tbody>
+</table>
+<p><button class="sec" id="agregarAccion">+ Agregar acción</button></p>
+
+<p><button id="guardar">Guardar y descargar JSON</button></p>
+<p class="nota">Al guardar se descarga <b>iniciativas.json</b>. Reemplaza el archivo de la carpeta <b>datos</b> con ese archivo y luego haz <b>git add .</b> y <b>git commit</b>.</p>
+
+<script>
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
+const $ = id => document.getElementById(id);
+let datos = null;
+let actual = 0;
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+function aNumero(v) {
+  return v === '' || v == null ? null : Number(v);
+}
+
+fetch('datos/iniciativas.json')
+  .then(r => r.json())
+  .then(d => { datos = d; cargarSelector(); seleccionar(0); });
+
+function cargarSelector() {
+  $('selector').innerHTML = datos.iniciativas
+    .map((i, idx) => `<option value="${idx}">${esc(i.codigo)} · ${esc(i.nombre)}</option>`).join('');
+}
+
+function seleccionar(idx) {
+  actual = idx;
+  const i = datos.iniciativas[idx];
+  $('selector').value = idx;
+  $('codigo').value = i.codigo || '';
+  $('area').value = i.area || 'Mina';
+  $('estatus').value = i.estatus || 'Por confirmar';
+  $('nombre').value = i.nombre || '';
+  $('responsable').value = i.responsable || '';
+  $('planAcumuladoNov').value = i.planAcumuladoNov ?? '';
+  $('capturadoNov').value = i.capturadoNov ?? '';
+
+  const mensual = i.mensual || [];
+  $('meses').innerHTML = MESES.map(mes => {
+    const m = mensual.find(x => x.mes === mes) || {};
+    return `<tr>
+      <td>${mes}</td>
+      <td><input type="number" data-mes="${mes}" data-campo="programado" value="${m.programado ?? ''}"></td>
+      <td><input type="number" data-mes="${mes}" data-campo="capturado" value="${m.capturado ?? ''}"></td>
+    </tr>`;
+  }).join('');
+
+  $('acciones').innerHTML = '';
+  (i.acciones || []).forEach(a => agregarFilaAccion(a));
+}
+
+function agregarFilaAccion(a = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input value="${esc(a.fecha)}" data-campo="fecha"></td>
+    <td><input value="${esc(a.accion)}" data-campo="accion"></td>
+    <td><input value="${esc(a.responsable)}" data-campo="responsable"></td>
+    <td><select data-campo="estado">
+      ${['Abierta','En curso','Cerrada','Sin reporte'].map(e =>
+        `<option ${e === (a.estado || 'Abierta') ? 'selected' : ''}>${e}</option>`).join('')}
+    </select></td>
+    <td><button class="quitar">×</button></td>`;
+  $('acciones').appendChild(tr);
+}
+
+$('selector').addEventListener('change', e => seleccionar(Number(e.target.value)));
+
+$('nueva').addEventListener('click', () => {
+  datos.iniciativas.push({
+    codigo: '', nombre: '', area: 'Mina', responsable: '', estatus: 'Por confirmar',
+    planAcumuladoNov: null, capturadoNov: null,
+    mensual: MESES.map(mes => ({ mes, programado: null, capturado: null })),
+    acciones: []
+  });
+  cargarSelector();
+  seleccionar(datos.iniciativas.length - 1);
+});
+
+$('agregarAccion').addEventListener('click', () => agregarFilaAccion());
+
+$('acciones').addEventListener('click', e => {
+  if (e.target.classList.contains('quitar')) e.target.closest('tr').remove();
+});
+
+$('guardar').addEventListener('click', () => {
+  const i = datos.iniciativas[actual];
+  i.codigo = $('codigo').value.trim();
+  i.nombre = $('nombre').value.trim();
+  i.area = $('area').value;
+  i.estatus = $('estatus').value;
+  i.responsable = $('responsable').value.trim();
+  i.planAcumuladoNov = aNumero($('planAcumuladoNov').value);
+  i.capturadoNov = aNumero($('capturadoNov').value);
+
+  i.mensual = MESES.map(mes => ({
+    mes,
+    programado: aNumero(document.querySelector(`[data-mes="${mes}"][data-campo="programado"]`).value),
+    capturado: aNumero(document.querySelector(`[data-mes="${mes}"][data-campo="capturado"]`).value)
+  }));
+
+  i.acciones = [...$('acciones').querySelectorAll('tr')].map(tr => ({
+    fecha: tr.querySelector('[data-campo="fecha"]').value,
+    accion: tr.querySelector('[data-campo="accion"]').value,
+    responsable: tr.querySelector('[data-campo="responsable"]').value,
+    estado: tr.querySelector('[data-campo="estado"]').value,
+    resultado: ''
+  }));
+
+  datos.actualizado = new Date().toISOString().slice(0, 10);
+  cargarSelector();
+  $('selector').value = actual;
+
+  const blob = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = 'iniciativas.json';
+  enlace.click();
+});
+</script>
+</body>
+</html>

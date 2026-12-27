@@ -13,12 +13,66 @@
       "capturadoNov": 43081,
       "estatus": "En riesgo",
       "mensual": [
-        { "mes": "Jul", "programado": 5788, "capturado": 8688 },
-        { "mes": "Ago", "programado": 6158, "capturado": 8218 },
-        { "mes": "Set", "programado": 5335, "capturado": 3648 },
-        { "mes": "Oct", "programado": 5098, "capturado": 0 },
-        { "mes": "Nov", "programado": 4934, "capturado": null },
-        { "mes": "Dic", "programado": 6427, "capturado": null }
+        {
+          "mes": "Ene",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "Feb",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "Mar",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "Abr",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "May",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "Jun",
+          "programado": null,
+          "capturado": null
+        },
+        {
+          "mes": "Jul",
+          "programado": 5788,
+          "capturado": 8688
+        },
+        {
+          "mes": "Ago",
+          "programado": 6158,
+          "capturado": 8218
+        },
+        {
+          "mes": "Set",
+          "programado": 5335,
+          "capturado": 3648
+        },
+        {
+          "mes": "Oct",
+          "programado": 5098,
+          "capturado": 0
+        },
+        {
+          "mes": "Nov",
+          "programado": 4934,
+          "capturado": null
+        },
+        {
+          "mes": "Dic",
+          "programado": 6427,
+          "capturado": null
+        }
       ],
       "acciones": [
         {
