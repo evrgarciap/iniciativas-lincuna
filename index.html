@@ -3,44 +3,101 @@
 <head>
   <meta charset="utf-8">
   <title>Montos mensuales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 40px; color: #1B2A22; }
-    h1 { color: #1D4A34; font-size: 22px; margin: 0 0 16px; }
-    .kpis { display: flex; gap: 12px; margin-bottom: 20px; }
-    .kpi { border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 18px; min-width: 200px; }
-    .kpi small { color: #4A5951; display: block; }
-    .kpi b { font-size: 22px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E6E2; }
-    th { background: #F7F8F6; color: #4A5951; font-size: 12px; }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    a { color: #1D4A34; font-weight: 600; }
+    body { margin: 0; background: #FFFFFF; color: #1B2A22; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; }
+    header { background: #FFFFFF; border-bottom: 1px solid #E0E4E0; padding: 14px 40px 0; }
+    .marca { display: flex; align-items: center; gap: 16px; }
+    .logo { width: 40px; height: 40px; border-radius: 8px; background: #1D4A34; color: #F6F2E8; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .marca .titulo { font-size: 16px; font-weight: 700; color: #1D4A34; }
+    .marca .sub { font-size: 12px; color: #5F6E66; }
+    nav { display: flex; gap: 4px; margin-top: 12px; }
+    nav a { padding: 10px 14px 12px; font-weight: 500; color: #5F6E66; border-bottom: 3px solid transparent; text-decoration: none; }
+    nav a.activa { font-weight: 600; color: #1D4A34; border-bottom-color: #B8863B; }
+    main { padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 16px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi { position: relative; border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 16px 14px 19px; }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: #1D4A34; }
+    .kpi.oro::before { background: #B8863B; }
+    .kpi small { display: block; font-size: 12px; color: #4A5951; font-weight: 500; }
+    .kpi b { display: block; font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12px; color: #77837C; }
+    .bloque { border: 1px solid #E3E6E2; border-radius: 14px; overflow: hidden; }
+    .bloque-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #E3E6E2; }
+    .bloque-cab b { font-size: 15px; }
+    .bloque-cab span { font-size: 12px; color: #77837C; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #E3E6E2; font-size: 13px; }
+    th { background: #F7F8F6; color: #4A5951; font-size: 12px; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    td a { color: #1B2A22; font-weight: 600; text-decoration: none; }
+    td a:hover { color: #1D4A34; text-decoration: underline; }
+    .area { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 5px; background: #EEF2EE; color: #4A5951; }
+    .sin-datos { color: #77837C; font-style: italic; }
   </style>
 </head>
 <body>
-  <h1>Iniciativas de ahorro · Montos mensuales</h1>
+  <header>
+    <div class="marca">
+      <div class="logo">L</div>
+      <div>
+        <div class="titulo">Iniciativas de ahorro</div>
+        <div class="sub">Excelencia Operacional · U.M. Lincuna</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html" class="activa">Montos mensuales</a>
+      <a href="seguimiento.html">Seguimiento de los viernes</a>
+    </nav>
+  </header>
 
-  <div class="kpis">
-    <div class="kpi"><small>Ahorro capturado a noviembre</small><b id="total-capturado">—</b></div>
-    <div class="kpi"><small>Plan acumulado a noviembre</small><b id="total-plan">—</b></div>
-    <div class="kpi"><small>Iniciativas registradas</small><b id="total-iniciativas">—</b></div>
-  </div>
+  <main>
+    <h1>Montos mensuales · 2026</h1>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Iniciativa</th>
-        <th>Área</th>
-        <th class="num">Plan acumulado</th>
-        <th class="num">Capturado</th>
-      </tr>
-    </thead>
-    <tbody id="filas"></tbody>
-  </table>
+    <div class="kpis">
+      <div class="kpi">
+        <small>Ahorro capturado a noviembre</small>
+        <b id="total-capturado">—</b>
+        <span>Real acumulado de las iniciativas</span>
+      </div>
+      <div class="kpi oro">
+        <small>Plan acumulado a noviembre</small>
+        <b id="total-plan">—</b>
+        <span>Según el presupuesto aprobado</span>
+      </div>
+      <div class="kpi">
+        <small>Iniciativas registradas</small>
+        <b id="total-iniciativas">—</b>
+        <span id="con-captura">—</span>
+      </div>
+    </div>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <b>Iniciativas</b>
+        <span>Haz clic en una iniciativa para ver su detalle · US$</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Iniciativa</th>
+            <th>Área</th>
+            <th class="num">Plan acumulado</th>
+            <th class="num">Capturado</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </section>
+  </main>
 
   <script>
-    const formato = n => (n == null ? '—' : 'US$ ' + n.toLocaleString('es-PE'));
+    const formato = n => (n == null ? '—' : 'US$ ' + Number(n).toLocaleString('es-PE'));
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
     fetch('datos/iniciativas.json')
       .then(r => r.json())
@@ -49,18 +106,20 @@
 
         const totalPlan = lista.reduce((s, i) => s + (i.planAcumuladoNov || 0), 0);
         const totalCap = lista.reduce((s, i) => s + (i.capturadoNov || 0), 0);
+        const conCaptura = lista.filter(i => (i.capturadoNov || 0) > 0).length;
 
         document.getElementById('total-plan').textContent = formato(totalPlan);
         document.getElementById('total-capturado').textContent = formato(totalCap);
         document.getElementById('total-iniciativas').textContent = lista.length;
+        document.getElementById('con-captura').textContent = `${conCaptura} con captura registrada`;
 
         document.getElementById('filas').innerHTML = lista.map(i => `
           <tr>
-            <td>${i.codigo}</td>
-            <td><a href="ficha.html?codigo=${encodeURIComponent(i.codigo)}">${i.nombre}</a></td>
-            <td>${i.area}</td>
-            <td class="num">${formato(i.planAcumuladoNov)}</td>
-            <td class="num">${formato(i.capturadoNov)}</td>
+            <td>${esc(i.codigo)}</td>
+            <td><a href="ficha.html?codigo=${encodeURIComponent(i.codigo)}">${esc(i.nombre)}</a></td>
+            <td><span class="area">${esc(i.area)}</span></td>
+            <td class="num">${i.planAcumuladoNov == null ? '<span class="sin-datos">por confirmar</span>' : formato(i.planAcumuladoNov)}</td>
+            <td class="num">${i.capturadoNov == null ? '<span class="sin-datos">por confirmar</span>' : formato(i.capturadoNov)}</td>
           </tr>
         `).join('');
       });
