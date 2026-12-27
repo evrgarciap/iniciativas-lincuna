@@ -1,0 +1,96 @@
+{
+  "anio": 2026,
+  "actualizado": "2026-12-27",
+  "iniciativas": [
+    {
+      "codigo": "MIN001",
+      "nombre": "Optimización del índice de rotura en la perforación TL - Mina Sansón",
+      "area": "Mina",
+      "responsable": "William Callupe",
+      "gate": "L4",
+      "tipo": "Productividad",
+      "planAcumuladoNov": 27314,
+      "capturadoNov": 43081,
+      "estatus": "En riesgo",
+      "mensual": [
+        { "mes": "Jul", "programado": 5788, "capturado": 8688 },
+        { "mes": "Ago", "programado": 6158, "capturado": 8218 },
+        { "mes": "Set", "programado": 5335, "capturado": 3648 },
+        { "mes": "Oct", "programado": 5098, "capturado": 0 },
+        { "mes": "Nov", "programado": 4934, "capturado": null },
+        { "mes": "Dic", "programado": 6427, "capturado": null }
+      ],
+      "acciones": [
+        {
+          "fecha": "oct 2026",
+          "accion": "Pendiente validar con Planeamiento si habrá tajos en Mina Sansón en el plan mensual.",
+          "responsable": "William Callupe",
+          "estado": "Abierta",
+          "resultado": ""
+        },
+        {
+          "fecha": "nov 2026",
+          "accion": "Confirmar tajos disponibles para aplicar la iniciativa en las semanas 2 a 4.",
+          "responsable": "William Callupe",
+          "estado": "Sin reporte",
+          "resultado": ""
+        }
+      ]
+    },
+    {
+      "codigo": "PLN001",
+      "nombre": "Optimización consumo de reactivos del sulfato de zinc y Aerophin 3418",
+      "area": "Planta",
+      "responsable": null,
+      "planAcumuladoNov": 67025,
+      "capturadoNov": 190395,
+      "estatus": "Por confirmar",
+      "mensual": [],
+      "acciones": []
+    },
+    {
+      "codigo": "MTM001",
+      "nombre": "Encendido/apagado automático de ventiladores en interior mina",
+      "area": "Mantenimiento",
+      "responsable": null,
+      "planAcumuladoNov": 71260,
+      "capturadoNov": 275301,
+      "estatus": "Por confirmar",
+      "mensual": [],
+      "acciones": []
+    },
+    {
+      "codigo": "MTM002",
+      "nombre": "Optimización de consumo de neumáticos para flota de SCOOP",
+      "area": "Mantenimiento",
+      "responsable": null,
+      "planAcumuladoNov": 47895,
+      "capturadoNov": 137474,
+      "estatus": "Por confirmar",
+      "mensual": [],
+      "acciones": []
+    },
+    {
+      "codigo": "MTN003",
+      "nombre": "Internalización de servicio técnico especializado de equipo móvil",
+      "area": "Mantenimiento",
+      "responsable": null,
+      "planAcumuladoNov": 38307,
+      "capturadoNov": 39831,
+      "estatus": "Por confirmar",
+      "mensual": [],
+      "acciones": []
+    },
+    {
+      "codigo": "SIN-CODIGO-01",
+      "nombre": "Reactivación de equipo de baja por alquiler",
+      "area": "Mantenimiento",
+      "responsable": null,
+      "planAcumuladoNov": 78000,
+      "capturadoNov": 56480,
+      "estatus": "Por confirmar",
+      "mensual": [],
+      "acciones": []
+    }
+  ]
+}
