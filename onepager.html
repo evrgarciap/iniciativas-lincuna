@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>One page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #FFFFFF; color: #1B2A22; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+    .volver { display: block; padding: 12px 40px; font-size: 13px; font-weight: 600; color: #1D4A34; text-decoration: none; }
+    .hoja { width: 1280px; max-width: 100%; margin: 0 auto; min-height: 900px; display: flex; flex-direction: column; box-sizing: border-box; }
+    .cabecera { background: #1D4A34; color: #F6F2E8; display: flex; align-items: center; padding: 22px 40px; gap: 20px; }
+    .cabecera h1 { margin: 0; font-size: 26px; line-height: 1.2; flex: 1; }
+    .cabecera .empresa { text-align: right; font-size: 12px; font-weight: 600; letter-spacing: 1px; line-height: 1.3; }
+    .cabecera .empresa span { display: block; font-size: 18px; letter-spacing: 2px; color: #B8863B; }
+    .cuerpo { flex: 1; display: grid; grid-template-rows: 1fr 1fr; gap: 18px; padding: 20px 32px; }
+    .arriba, .abajo { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .lbl { font-size: 12px; font-weight: 700; color: #1D4A34; text-align: center; letter-spacing: .6px; text-transform: uppercase; }
+    .filas { display: grid; grid-template-columns: 220px 1fr 1fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .card { border: 1px solid #E3E6E2; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.45; box-shadow: 0 1px 2px rgba(20,30,25,.05); box-sizing: border-box; }
+    .dueno { border-radius: 14px; background: #B8863B; color: #1B1408; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; }
+    .medicion { display: grid; grid-template-columns: 440px 1fr; gap: 16px; }
+    .medicion .exito { background: #F7F8F6; border-radius: 14px; padding: 14px 16px; }
+    .medicion .exito h3 { margin: 0 0 6px; font-size: 18px; color: #1D4A34; }
+    .kpis { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr; gap: 10px; }
+    .kpis .caja { border: 1px solid #E3E6E2; border-radius: 10px; min-height: 80px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 16px; font-weight: 700; padding: 8px; box-sizing: border-box; }
+    .banda { border-radius: 10px; background: #1D4A34; color: #F6F2E8; font-size: 17px; font-weight: 700; padding: 10px 16px; }
+    .pasos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .paso { border: 1px solid #E3E6E2; border-radius: 10px; background: #F7F8F6; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+    .paso.on { background: #1D4A34; color: #F6F2E8; border-color: #1D4A34; }
+    .nota { font-size: 13px; color: #4A5951; }
+    .detalle { display: grid; grid-template-columns: 340px 1fr 1fr 1fr; gap: 12px; flex: 1; min-height: 0; }
+    .grafico { display: flex; gap: 14px; align-items: flex-end; height: 100px; margin-top: 6px; font-size: 11px; color: #4A5951; text-align: center; }
+    .grafico > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .grafico .barra { width: 48px; background: #1D4A34; margin-bottom: 2px; }
+    .metrica b { display: block; font-size: 12px; color: #1D4A34; margin-bottom: 4px; }
+    .metrica strong { display: block; font-size: 24px; }
+    .riesgo { border-color: #A93626; background: #F6DFDA; }
+    .riesgo b { color: #A93626; font-size: 13px; }
+    .soporte { display: grid; grid-template-columns: 240px 1fr; gap: 8px; }
+    .soporte div:first-child { background: #1D4A34; color: #F6F2E8; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+    .soporte div:last-child { border: 1px solid #E3E6E2; border-radius: 10px; padding: 8px 12px; }
+    .pie { background: #1D4A34; color: #F6F2E8; font-weight: 700; font-size: 15px; padding: 14px 32px; letter-spacing: .4px; }
+    .vacio { color: #77837C; font-style: italic; }
+  </style>
+</head>
+<body>
+  <a class="volver" id="volver" href="index.html">← Volver a montos mensuales</a>
+  <div class="hoja" id="hoja"></div>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const pendiente = '<span class="vacio">Por completar</span>';
+    const codigo = new URLSearchParams(location.search).get('codigo');
+    const formato = n => (n == null ? '—' : 'US$ ' + Number(n).toLocaleString('es-PE'));
+
+    fetch('datos/iniciativas.json')
+      .then(r => r.json())
+      .then(datos => {
+        const i = datos.iniciativas.find(x => x.codigo === codigo) || datos.iniciativas[0];
+        const op = i.onePager || {};
+        document.getElementById('volver').href = 'ficha.html?codigo=' + encodeURIComponent(i.codigo);
+        document.title = 'One page · ' + i.nombre;
+
+        const v = (x) => x ? esc(x) : pendiente;
+        const kpi = op.kpi || {};
+        const cob = op.coberturas || [];
+        const maxCob = Math.max(1, ...cob.map(c => c.valor || 0));
+        const pasos = op.pasos || [];
+
+        document.getElementById('hoja').innerHTML = `
+          <div class="cabecera">
+            <h1>${esc(i.nombre)}</h1>
+            <div class="empresa">COMPAÑÍA MINERA<span>LINCUNA</span></div>
+          </div>
+
+          <div class="cuerpo">
+            <section class="arriba">
+              <div class="filas">
+                <div>
+                  <div class="lbl">Dueño del proyecto</div>
+                  <div class="dueno" style="margin-top:8px;height:calc(100% - 30px)">${v(op.dueno || i.area)}</div>
+                </div>
+                <div><div class="lbl">Oportunidad de mejora</div><div class="card" style="margin-top:8px;height:calc(100% - 30px)">${v(op.oportunidad)}</div></div>
+                <div><div class="lbl">Causas</div><div class="card" style="margin-top:8px;height:calc(100% - 30px)">${v(op.causas)}</div></div>
+                <div><div class="lbl">Propuesta</div><div class="card" style="margin-top:8px;height:calc(100% - 30px)">${v(op.propuesta)}</div></div>
+              </div>
+              <div class="medicion" style="margin-top:8px">
+                <div class="exito">
+                  <h3>¿Cómo se medirá el éxito?</h3>
+                  <div style="font-size:14px;line-height:1.45">${v(op.exito)}</div>
+                </div>
+                <div class="kpis">
+                  <div><div class="lbl">KPI</div><div class="caja" style="margin-top:8px;font-size:13px">${v(kpi.nombre)}</div></div>
+                  <div><div class="lbl">Línea base</div><div class="caja" style="margin-top:8px">${v(kpi.linea)}</div></div>
+                  <div><div class="lbl">Meta</div><div class="caja" style="margin-top:8px">${v(kpi.meta)}</div></div>
+                  <div><div class="lbl">Inversión</div><div class="caja" style="margin-top:8px">${v(kpi.inversion)}</div></div>
+                  <div><div class="lbl">Plazo</div><div class="caja" style="margin-top:8px">${v(kpi.plazo)}</div></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="abajo">
+              <div class="banda">${v(op.impacto)}</div>
+              <div class="pasos">
+                ${pasos.length ? pasos.map((p, idx) => `<div class="paso ${p.activo ? 'on' : ''}">${idx + 1} ${esc(p.nombre)}</div>`).join('') : '<div class="vacio">Por completar</div>'}
+              </div>
+              <div class="nota">● ${v(op.nota)}</div>
+              <div class="detalle">
+                <div class="card">
+                  <div style="font-size:13px;font-weight:700;color:#1D4A34">${esc(op.tituloGrafico || 'Cobertura de costos')}</div>
+                  <div class="grafico">
+                    ${cob.length ? cob.map(c => `
+                      <div><div style="font-weight:600;color:#1B2A22">${c.valor}%</div>
+                      <div class="barra" style="height:${Math.round((c.valor / maxCob) * 70)}px"></div>${esc(c.etiqueta)}</div>`).join('') : '<span class="vacio">Por completar</span>'}
+                  </div>
+                </div>
+                <div class="card metrica"><b>${esc(op.brecha?.titulo || 'Brecha')}</b><strong>${v(op.brecha?.valor)}</strong><div style="font-size:12px;margin-top:2px">${v(op.brecha?.detalle)}</div></div>
+                <div class="card metrica"><b>${esc(op.equilibrio?.titulo || 'Precio de equilibrio')}</b><strong>${v(op.equilibrio?.valor)}</strong><div style="font-size:12px;margin-top:2px">${v(op.equilibrio?.detalle)}</div></div>
+                <div class="card riesgo"><b>Riesgo a controlar</b><div style="font-size:12px;margin-top:4px">${v(op.riesgo)}</div></div>
+              </div>
+              <div class="soporte">
+                <div>Áreas de soporte</div>
+                <div>${v(op.soporte)}</div>
+              </div>
+            </section>
+          </div>
+
+          <div class="pie">CRECEMOS JUNTOS HACIENDO MINERÍA SOSTENIBLE</div>`;
+      });
+  </script>
+</body>
+</html>

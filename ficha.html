@@ -3,51 +3,128 @@
 <head>
   <meta charset="utf-8">
   <title>Detalle de la iniciativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 40px; color: #1B2A22; }
-    a { color: #1D4A34; font-weight: 600; }
-    h1 { color: #1D4A34; font-size: 22px; margin: 8px 0 6px; }
-    .tags { color: #4A5951; font-size: 13px; margin-bottom: 18px; }
-    .kpis { display: flex; gap: 12px; margin-bottom: 20px; }
-    .kpi { border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 18px; min-width: 200px; }
-    .kpi small { color: #4A5951; display: block; }
-    .kpi b { font-size: 22px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E6E2; }
-    th { background: #F7F8F6; color: #4A5951; font-size: 12px; }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    h2 { font-size: 16px; color: #1D4A34; margin: 20px 0 8px; }
+    body { margin: 0; background: #FFFFFF; color: #1B2A22; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; }
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    header { background: #FFFFFF; border-bottom: 1px solid #E0E4E0; padding: 14px 40px 0; }
+    .marca { display: flex; align-items: center; gap: 16px; }
+    .logo { width: 40px; height: 40px; border-radius: 8px; background: #1D4A34; color: #F6F2E8; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .marca .titulo { font-size: 16px; font-weight: 700; color: #1D4A34; }
+    .marca .sub { font-size: 12px; color: #5F6E66; }
+    nav { display: flex; gap: 4px; margin-top: 12px; }
+    nav a { padding: 10px 14px 12px; font-weight: 500; color: #5F6E66; border-bottom: 3px solid transparent; text-decoration: none; }
+    nav a.activa { font-weight: 600; color: #1D4A34; border-bottom-color: #B8863B; }
+    main { padding: 20px 40px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .migas { font-size: 12px; color: #77837C; }
+    .migas a { color: #1D4A34; font-weight: 600; text-decoration: none; }
+    .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+    h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.2px; line-height: 1.3; }
+    .etiquetas { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: #4A5951; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: #EEF2EE; color: #4A5951; }
+    .tag.area { background: #DCEAF1; color: #2D6A89; }
+    .boton { background: #422606; color: #FFFFFF; padding: 9px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi { position: relative; border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 16px 14px 19px; }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: #1D4A34; }
+    .kpi.verde::before { background: #5DAA11; }
+    .kpi.alerta::before { background: #9A620F; }
+    .kpi small { display: block; font-size: 12px; color: #4A5951; font-weight: 500; }
+    .kpi b { display: block; font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12px; color: #77837C; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px 2px 8px; font-size: 12px; font-weight: 600; background: #FAEDD3; color: #9A620F; }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .bloque { border: 1px solid #E3E6E2; border-radius: 14px; overflow: hidden; }
+    .bloque-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #E3E6E2; }
+    .bloque-cab b { font-size: 15px; }
+    .bloque-cab span { font-size: 12px; color: #77837C; }
+    .bloque-cuerpo { padding: 14px 16px; }
+    .barras { display: flex; align-items: flex-end; gap: 18px; height: 190px; padding: 0 6px; border-bottom: 1px solid #CDD3CD; }
+    .mes { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+    .pareja { display: flex; align-items: flex-end; gap: 4px; height: 160px; }
+    .programado { width: 22px; border-radius: 4px 4px 0 0; background: #E3E6E2; border: 1px dashed #77837C; }
+    .capturado { width: 22px; border-radius: 4px 4px 0 0; background: #1D4A34; }
+    .leyenda { font-size: 12px; color: #4A5951; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #E3E6E2; font-size: 13px; vertical-align: top; }
+    th { background: #F7F8F6; color: #4A5951; font-size: 12px; font-weight: 600; }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .vacio { color: #77837C; font-style: italic; }
   </style>
 </head>
 <body>
-  <a href="index.html">← Volver a montos mensuales</a>
-  <h1 id="titulo">Cargando…</h1>
-  <div class="tags" id="etiquetas"></div>
+  <header>
+    <div class="marca">
+      <div class="logo">L</div>
+      <div>
+        <div class="titulo">Iniciativas de ahorro</div>
+        <div class="sub">Excelencia Operacional · U.M. Lincuna</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Montos mensuales</a>
+      <a href="seguimiento.html">Seguimiento de los viernes</a>
+    </nav>
+  </header>
 
-  <div class="kpis">
-    <div class="kpi"><small>Plan acumulado a noviembre</small><b id="plan">—</b></div>
-    <div class="kpi"><small>Capturado a noviembre</small><b id="capturado">—</b></div>
-    <div class="kpi"><small>Estatus</small><b id="estatus">—</b></div>
-  </div>
+  <main>
+    <div class="migas"><a href="index.html">Montos mensuales</a> / <span id="migas-area"></span> / <span class="mono" id="migas-codigo"></span></div>
 
-  <h2>Monto mensual</h2>
-  <table>
-    <thead>
-      <tr><th>Mes</th><th class="num">Programado</th><th class="num">Capturado</th></tr>
-    </thead>
-    <tbody id="meses"></tbody>
-  </table>
+    <div class="cabecera">
+      <div>
+        <h1 id="titulo">Cargando…</h1>
+        <div class="etiquetas" id="etiquetas"></div>
+      </div>
+      <a class="boton" id="boton-onepager" href="onepager.html">Ver one-page ↗</a>
+    </div>
 
-  <h2>Gestión del área</h2>
-  <table>
-    <thead>
-      <tr><th>Fecha</th><th>Acción</th><th>Responsable</th><th>Estado</th></tr>
-    </thead>
-    <tbody id="acciones"></tbody>
-  </table>
+    <div class="kpis">
+      <div class="kpi">
+        <small>Plan acumulado a noviembre</small>
+        <b class="mono" id="plan">—</b>
+        <span id="plan-detalle"></span>
+      </div>
+      <div class="kpi verde">
+        <small>Capturado a noviembre</small>
+        <b class="mono" id="capturado">—</b>
+        <span id="capturado-detalle"></span>
+      </div>
+      <div class="kpi alerta">
+        <small>Estatus actual</small>
+        <b><span class="chip" id="estatus">—</span></b>
+        <span id="estatus-detalle"></span>
+      </div>
+    </div>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <b>Monto mensual: programado vs capturado · 2026</b>
+        <span class="leyenda">▭ Programado (presupuesto aprobado) &nbsp; ■ Capturado</span>
+      </div>
+      <div class="bloque-cuerpo">
+        <div class="barras" id="barras"></div>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="bloque-cab">
+        <b>Gestión del área</b>
+        <span>Acciones para llevar a cabo la iniciativa</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Acción</th><th>Responsable</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="acciones"></tbody>
+      </table>
+    </section>
+  </main>
 
   <script>
-    const formato = n => (n == null ? '—' : 'US$ ' + n.toLocaleString('es-PE'));
+    const formato = n => (n == null ? '—' : 'US$ ' + Number(n).toLocaleString('es-PE'));
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
     const codigo = new URLSearchParams(location.search).get('codigo');
 
     fetch('datos/iniciativas.json')
@@ -59,29 +136,46 @@
           return;
         }
 
+        document.title = i.nombre;
         document.getElementById('titulo').textContent = i.nombre;
-        document.getElementById('etiquetas').textContent =
-          `${i.codigo} · ${i.area} · Responsable: ${i.responsable || 'por confirmar'}`;
+        document.getElementById('migas-area').textContent = i.area;
+        document.getElementById('migas-codigo').textContent = i.codigo;
+        document.getElementById('etiquetas').innerHTML = `
+          <span class="mono tag">${esc(i.codigo)}</span>
+          <span class="tag area">${esc(i.area)}</span>
+          <span>${esc(i.responsable || 'Responsable por confirmar')}</span>`;
+
         document.getElementById('plan').textContent = formato(i.planAcumuladoNov);
         document.getElementById('capturado').textContent = formato(i.capturadoNov);
-        document.getElementById('estatus').textContent = i.estatus || '—';
+        document.getElementById('estatus').textContent = i.estatus || 'Por confirmar';
 
-        document.getElementById('meses').innerHTML = (i.mensual || []).map(m => `
-          <tr>
-            <td>${m.mes}</td>
-            <td class="num">${formato(m.programado)}</td>
-            <td class="num">${m.capturado == null ? 'sin reporte' : formato(m.capturado)}</td>
-          </tr>
-        `).join('') || '<tr><td colspan="3">Sin montos mensuales registrados</td></tr>';
+        const mensual = i.mensual || [];
+        const maximo = Math.max(1, ...mensual.map(m => Math.max(m.programado || 0, m.capturado || 0)));
+        document.getElementById('barras').innerHTML = mensual.length
+          ? mensual.map(m => {
+              const alto = v => Math.round(((v || 0) / maximo) * 160);
+              return `
+                <div class="mes">
+                  <div class="pareja">
+                    <div class="programado" style="height:${alto(m.programado)}px"></div>
+                    <div class="capturado" style="height:${alto(m.capturado)}px"></div>
+                  </div>
+                  <span class="mono" style="font-size:12px">${m.mes}</span>
+                  <span class="mono" style="font-size:11px;color:#4A5951">${formato(m.programado).replace('US$ ','')} / ${m.capturado == null ? 'sin reporte' : formato(m.capturado).replace('US$ ','')}</span>
+                </div>`;
+            }).join('')
+          : '<p class="vacio">Sin montos mensuales registrados</p>';
 
-        document.getElementById('acciones').innerHTML = (i.acciones || []).map(a => `
-          <tr>
-            <td>${a.fecha}</td>
-            <td>${a.accion}</td>
-            <td>${a.responsable}</td>
-            <td>${a.estado}</td>
-          </tr>
-        `).join('') || '<tr><td colspan="4">Sin acciones registradas</td></tr>';
+        const acciones = i.acciones || [];
+        document.getElementById('acciones').innerHTML = acciones.length
+          ? acciones.map(a => `
+              <tr>
+                <td class="mono">${esc(a.fecha)}</td>
+                <td>${esc(a.accion)}</td>
+                <td>${esc(a.responsable)}</td>
+                <td>${esc(a.estado)}</td>
+              </tr>`).join('')
+          : '<tr><td colspan="4" class="vacio">Sin acciones registradas</td></tr>';
       });
   </script>
 </body>

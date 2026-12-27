@@ -146,5 +146,22 @@
       "mensual": [],
       "acciones": []
     }
-  ]
-}
+  ],
+  "reuniones": [
+    {
+      "fecha": "2026-12-25",
+      "hora": "2 pm",
+      "asistencia": [
+        { "area": "Mina", "estado": "F" },
+        { "area": "Planta", "estado": "A" },
+        { "area": "Mantenimiento", "estado": "A" },
+        { "area": "Productividad", "estado": "" },
+        { "area": "Geología", "estado": "F" },
+        { "area": "Construcción", "estado": "F" }
+      ],
+      "compromisos": [
+        { "area": "Mina", "compromiso": "Validar con Planeamiento los tajos de Sansón", "responsable": "William Callupe", "fecha": "lun 28 dic", "estado": "Abierto" },
+        { "area": "Planta", "compromiso": "Definir fecha de licitación de la celda SK 240", "responsable": "David Santamaría", "fecha": "15 ene", "estado": "Retrasado" }
+      ]
+    }
+  ]}

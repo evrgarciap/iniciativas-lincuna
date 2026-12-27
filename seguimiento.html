@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Seguimiento de los viernes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #FFFFFF; color: #1B2A22; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; }
+    header { background: #FFFFFF; border-bottom: 1px solid #E0E4E0; padding: 14px 40px 0; }
+    .marca { display: flex; align-items: center; gap: 16px; }
+    .logo { width: 40px; height: 40px; border-radius: 8px; background: #1D4A34; color: #F6F2E8; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .marca .titulo { font-size: 16px; font-weight: 700; color: #1D4A34; }
+    .marca .sub { font-size: 12px; color: #5F6E66; }
+    nav { display: flex; gap: 4px; margin-top: 12px; }
+    nav a { padding: 10px 14px 12px; font-weight: 500; color: #5F6E66; border-bottom: 3px solid transparent; text-decoration: none; }
+    nav a.activa { font-weight: 600; color: #1D4A34; border-bottom-color: #B8863B; }
+    main { padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .acta { font-size: 12px; font-weight: 700; color: #B8863B; letter-spacing: .6px; text-transform: uppercase; }
+    h1 { margin: 4px 0 6px; font-size: 22px; letter-spacing: -0.2px; }
+    .resumen { color: #4A5951; font-size: 13px; }
+    select { border: 1px solid #CDD3CD; border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi { border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 16px; }
+    .kpi small { display: block; font-size: 12px; color: #4A5951; font-weight: 500; }
+    .kpi b { display: block; font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12px; color: #77837C; }
+    .bloque { border: 1px solid #E3E6E2; border-radius: 14px; overflow: hidden; }
+    .bloque-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #E3E6E2; }
+    .bloque-cab b { font-size: 15px; }
+    .bloque-cab span { font-size: 12px; color: #77837C; }
+    .asistencia { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 14px 16px; }
+    .asistencia div { text-align: center; }
+    .asistencia small { display: block; font-size: 12px; color: #4A5951; margin-bottom: 6px; }
+    .cell { display: inline-block; width: 26px; height: 26px; border-radius: 6px; line-height: 26px; font-size: 12px; font-weight: 700; text-align: center; }
+    .ca { background: #E0EFE5; color: #2C7348; }
+    .cf { background: #F6DFDA; color: #A93626; }
+    .cj { background: #FAEDD3; color: #9A620F; }
+    .cn { background: #EEF2EE; color: #77837C; }
+    .fila { display: grid; grid-template-columns: 170px minmax(0, 1fr) 170px 110px 130px; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E3E6E2; font-size: 13px; align-items: center; }
+    .fila.cabecera { background: #F7F8F6; font-size: 12px; font-weight: 600; color: #4A5951; }
+    .fila:last-child { border-bottom: none; }
+    .fila.pendiente { color: #77837C; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px 2px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .chip.abierto { background: #FAEDD3; color: #9A620F; }
+    .chip.retrasado { background: #F6DFDA; color: #A93626; }
+    .chip.cumplido { background: #E0EFE5; color: #2C7348; }
+    .chip.pendiente { background: transparent; color: #77837C; border: 1px dashed #CDD3CD; }
+    .leyenda { font-size: 12px; color: #77837C; }
+    .confirmacion { display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid #E3E6E2; border-radius: 14px; padding: 14px 16px; }
+    .confirmacion small { display: block; font-size: 12px; color: #77837C; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <div class="logo">L</div>
+      <div>
+        <div class="titulo">Iniciativas de ahorro</div>
+        <div class="sub">Excelencia Operacional · U.M. Lincuna</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">Montos mensuales</a>
+      <a href="seguimiento.html" class="activa">Seguimiento de los viernes</a>
+    </nav>
+  </header>
+
+  <main id="contenido"></main>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const LETRA = { A: ['ca', 'A'], F: ['cf', 'F'], J: ['cj', 'J'] };
+    const ESTADO = { 'Abierto': 'abierto', 'Retrasado': 'retrasado', 'Cumplido': 'cumplido' };
+    const fechaLarga = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+    fetch('datos/iniciativas.json')
+      .then(r => r.json())
+      .then(datos => {
+        const reuniones = [...(datos.reuniones || [])].sort((a, b) => b.fecha.localeCompare(a.fecha));
+        const contenido = document.getElementById('contenido');
+        if (!reuniones.length) {
+          contenido.innerHTML = '<p>Aún no hay reuniones registradas en el JSON.</p>';
+          return;
+        }
+
+        const pintar = idx => {
+          const r = reuniones[idx];
+          const presentes = r.asistencia.filter(a => a.estado === 'A' || a.estado === 'J').length;
+          const compromisos = r.compromisos || [];
+          const conCompromiso = new Set(compromisos.map(c => c.area)).size;
+          const retrasados = compromisos.filter(c => c.estado === 'Retrasado').length;
+
+          const filasCompromiso = r.asistencia.map(a => {
+            const c = compromisos.find(x => x.area === a.area);
+            if (!c) {
+              return `<div class="fila pendiente">
+                <span style="font-weight:600;color:#1B2A22">${esc(a.area)}</span>
+                <span style="font-style:italic">Sin compromiso registrado</span>
+                <span>—</span><span>—</span>
+                <span><span class="chip pendiente">Pendiente</span></span></div>`;
+            }
+            return `<div class="fila">
+              <span style="font-weight:600">${esc(c.area)}</span>
+              <span>${esc(c.compromiso)}</span>
+              <span style="color:#4A5951">${esc(c.responsable)}</span>
+              <span style="font-variant-numeric:tabular-nums">${esc(c.fecha)}</span>
+              <span><span class="chip ${ESTADO[c.estado] || ''}">${esc(c.estado)}</span></span></div>`;
+          }).join('');
+
+          contenido.innerHTML = `
+            <div class="cab">
+              <div>
+                <div class="acta">Acta de reunión · seguimiento formal</div>
+                <h1>${fechaLarga(r.fecha)} · ${esc(r.hora)}</h1>
+                <p class="resumen" style="margin:0">Convoca: Excelencia Operacional · Compromisos por área para la semana siguiente</p>
+              </div>
+              <select id="selector">
+                ${reuniones.map((x, n) => `<option value="${n}" ${n === idx ? 'selected' : ''}>${fechaLarga(x.fecha)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="kpis">
+              <div class="kpi"><small>Áreas presentes</small><b>${presentes} de ${r.asistencia.length}</b><span>según la asistencia de esta reunión</span></div>
+              <div class="kpi"><small>Áreas con compromiso</small><b>${conCompromiso} de ${r.asistencia.length}</b><span>${r.asistencia.length - conCompromiso} áreas sin compromiso</span></div>
+              <div class="kpi"><small>Compromisos retrasados</small><b>${retrasados}</b><span>revisar en la próxima reunión</span></div>
+            </div>
+
+            <section class="bloque">
+              <div class="bloque-cab"><b>Asistencia</b><span class="leyenda">A = asistió · F = faltó · J = justificó</span></div>
+              <div class="asistencia">
+                ${r.asistencia.map(a => {
+                  const [clase, letra] = LETRA[a.estado] || ['cn', '—'];
+                  return `<div><small>${esc(a.area)}</small><i class="cell ${clase}">${letra}</i></div>`;
+                }).join('')}
+              </div>
+            </section>
+
+            <section class="bloque">
+              <div class="bloque-cab"><b>Compromisos por área</b><span>Cada área se compromete a una acción concreta</span></div>
+              <div class="fila cabecera"><span>Área</span><span>Compromiso</span><span>Responsable</span><span>Fecha</span><span>Estado</span></div>
+              ${filasCompromiso}
+            </section>
+
+            <section class="confirmacion">
+              <div>
+                <b>Confirmación por correo</b>
+                <small>El acta se envía a los responsables. Cada área responde por correo para confirmar su compromiso.</small>
+              </div>
+              <div style="text-align:right">
+                <b style="font-size:20px;font-variant-numeric:tabular-nums">${r.confirmaciones ?? 0} / ${r.asistencia.length}</b>
+                <small>confirmaciones recibidas</small>
+              </div>
+            </section>`;
+
+          document.getElementById('selector').addEventListener('change', e => pintar(Number(e.target.value)));
+        };
+
+        pintar(0);
+      });
+  </script>
+</body>
+</html>
