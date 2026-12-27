@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Detalle de la iniciativa</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 24px 40px; color: #1B2A22; }
+    a { color: #1D4A34; font-weight: 600; }
+    h1 { color: #1D4A34; font-size: 22px; margin: 8px 0 6px; }
+    .tags { color: #4A5951; font-size: 13px; margin-bottom: 18px; }
+    .kpis { display: flex; gap: 12px; margin-bottom: 20px; }
+    .kpi { border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 18px; min-width: 200px; }
+    .kpi small { color: #4A5951; display: block; }
+    .kpi b { font-size: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E6E2; }
+    th { background: #F7F8F6; color: #4A5951; font-size: 12px; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    h2 { font-size: 16px; color: #1D4A34; margin: 20px 0 8px; }
+  </style>
+</head>
+<body>
+  <a href="index.html">← Volver a montos mensuales</a>
+  <h1 id="titulo">Cargando…</h1>
+  <div class="tags" id="etiquetas"></div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Plan acumulado a noviembre</small><b id="plan">—</b></div>
+    <div class="kpi"><small>Capturado a noviembre</small><b id="capturado">—</b></div>
+    <div class="kpi"><small>Estatus</small><b id="estatus">—</b></div>
+  </div>
+
+  <h2>Monto mensual</h2>
+  <table>
+    <thead>
+      <tr><th>Mes</th><th class="num">Programado</th><th class="num">Capturado</th></tr>
+    </thead>
+    <tbody id="meses"></tbody>
+  </table>
+
+  <h2>Gestión del área</h2>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Acción</th><th>Responsable</th><th>Estado</th></tr>
+    </thead>
+    <tbody id="acciones"></tbody>
+  </table>
+
+  <script>
+    const formato = n => (n == null ? '—' : 'US$ ' + n.toLocaleString('es-PE'));
+    const codigo = new URLSearchParams(location.search).get('codigo');
+
+    fetch('datos/iniciativas.json')
+      .then(r => r.json())
+      .then(datos => {
+        const i = datos.iniciativas.find(x => x.codigo === codigo);
+        if (!i) {
+          document.getElementById('titulo').textContent = 'Iniciativa no encontrada';
+          return;
+        }
+
+        document.getElementById('titulo').textContent = i.nombre;
+        document.getElementById('etiquetas').textContent =
+          `${i.codigo} · ${i.area} · Responsable: ${i.responsable || 'por confirmar'}`;
+        document.getElementById('plan').textContent = formato(i.planAcumuladoNov);
+        document.getElementById('capturado').textContent = formato(i.capturadoNov);
+        document.getElementById('estatus').textContent = i.estatus || '—';
+
+        document.getElementById('meses').innerHTML = (i.mensual || []).map(m => `
+          <tr>
+            <td>${m.mes}</td>
+            <td class="num">${formato(m.programado)}</td>
+            <td class="num">${m.capturado == null ? 'sin reporte' : formato(m.capturado)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="3">Sin montos mensuales registrados</td></tr>';
+
+        document.getElementById('acciones').innerHTML = (i.acciones || []).map(a => `
+          <tr>
+            <td>${a.fecha}</td>
+            <td>${a.accion}</td>
+            <td>${a.responsable}</td>
+            <td>${a.estado}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="4">Sin acciones registradas</td></tr>';
+      });
+  </script>
+</body>
+</html>
