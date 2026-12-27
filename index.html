@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>Montos mensuales</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
   <style>
     body { margin: 0; background: #FFFFFF; color: #1B2A22; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; }
     header { background: #FFFFFF; border-bottom: 1px solid #E0E4E0; padding: 14px 40px 0; }
@@ -16,7 +16,11 @@
     nav a { padding: 10px 14px 12px; font-weight: 500; color: #5F6E66; border-bottom: 3px solid transparent; text-decoration: none; }
     nav a.activa { font-weight: 600; color: #1D4A34; border-bottom-color: #B8863B; }
     main { padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 16px; }
+    .cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
+    .cabecera p { margin: 4px 0 0; font-size: 13px; color: #5F6E66; }
+    .filtros { display: flex; gap: 10px; }
+    select { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 12px; border: 1px solid #D5DBD6; border-radius: 10px; background: #FFFFFF; color: #1B2A22; cursor: pointer; }
     .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .kpi { position: relative; border: 1px solid #E3E6E2; border-radius: 12px; padding: 14px 16px 14px 19px; }
     .kpi::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: #1D4A34; }
@@ -25,18 +29,24 @@
     .kpi b { display: block; font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .kpi span { font-size: 12px; color: #77837C; }
     .bloque { border: 1px solid #E3E6E2; border-radius: 14px; overflow: hidden; }
-    .bloque-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #E3E6E2; }
-    .bloque-cab b { font-size: 15px; }
-    .bloque-cab span { font-size: 12px; color: #77837C; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #E3E6E2; font-size: 13px; }
-    th { background: #F7F8F6; color: #4A5951; font-size: 12px; font-weight: 600; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr:last-child td { border-bottom: none; }
-    td a { color: #1B2A22; font-weight: 600; text-decoration: none; }
-    td a:hover { color: #1D4A34; text-decoration: underline; }
-    .area { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 5px; background: #EEF2EE; color: #4A5951; }
-    .sin-datos { color: #77837C; font-style: italic; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid #E3E6E2; text-align: right; white-space: nowrap; }
+    th { background: #F7F8F6; color: #4A5951; font-weight: 600; }
+    th.izq, td.izq, td.tipo { text-align: left; }
+    td.izq { white-space: normal; min-width: 220px; }
+    td.izq a { color: #1B2A22; font-weight: 600; text-decoration: none; }
+    td.izq a:hover { color: #1D4A34; text-decoration: underline; }
+    .cod { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #77837C; margin-top: 2px; }
+    td.tipo { color: #4A5951; font-weight: 600; }
+    td.plan { color: #8A958E; }
+    td.real { font-weight: 600; color: #1B2A22; }
+    tr.real td { border-bottom: 1px solid #CDD3CD; }
+    .grupo td { background: #EEF2EE; color: #1D4A34; font-weight: 700; text-align: left; font-size: 12px; letter-spacing: .3px; text-transform: uppercase; }
+    .cur { background: #F6F2E8; }
+    .acum { font-weight: 700; }
+    .total td { background: #F7F8F6; font-weight: 700; border-top: 2px solid #CDD3CD; border-bottom: none; }
+    .vacio { color: #B3BCB6; }
   </style>
 </head>
 <body>
@@ -55,7 +65,20 @@
   </header>
 
   <main>
-    <h1>Montos mensuales · 2026</h1>
+    <div class="cabecera">
+      <div>
+        <h1>Montos mensuales · 2026</h1>
+        <p>Plan (proyectado) y real (capturado) por mes. Haz clic en una iniciativa para ver su detalle. Montos en US$.</p>
+      </div>
+      <div class="filtros">
+        <select id="filtro-anio" aria-label="Año">
+          <option value="2026">2026</option>
+        </select>
+        <select id="filtro-area" aria-label="Área">
+          <option value="">Todas las áreas</option>
+        </select>
+      </div>
+    </div>
 
     <div class="kpis">
       <div class="kpi">
@@ -76,52 +99,103 @@
     </div>
 
     <section class="bloque">
-      <div class="bloque-cab">
-        <b>Iniciativas</b>
-        <span>Haz clic en una iniciativa para ver su detalle · US$</span>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="izq">Iniciativa</th>
+              <th class="izq"></th>
+              <th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th><th>Jun</th>
+              <th>Jul</th><th>Ago</th><th>Set</th><th>Oct</th><th>Nov</th><th class="cur">Dic</th>
+              <th>Acum. a Nov</th>
+            </tr>
+          </thead>
+          <tbody id="filas"></tbody>
+        </table>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Iniciativa</th>
-            <th>Área</th>
-            <th class="num">Plan acumulado</th>
-            <th class="num">Capturado</th>
-          </tr>
-        </thead>
-        <tbody id="filas"></tbody>
-      </table>
     </section>
   </main>
 
   <script>
+    const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
     const formato = n => (n == null ? '—' : 'US$ ' + Number(n).toLocaleString('es-PE'));
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const celda = (v, clase = '') => `<td class="${clase}">${v == null ? '<span class="vacio">–</span>' : Number(v).toLocaleString('es-PE')}</td>`;
+
+    // Suma de enero a noviembre (diciembre aún no cierra)
+    const acumulado = (mensual, campo) => {
+      const valores = MESES.slice(0, 11)
+        .map(m => { const x = mensual.find(y => y.mes === m); return x ? x[campo] : null; })
+        .filter(v => v != null);
+      return valores.length ? valores.reduce((s, v) => s + v, 0) : null;
+    };
+    const valorMes = (mensual, mes, campo) => { const x = mensual.find(y => y.mes === mes); return x ? x[campo] : null; };
+
+    let datos = null;
+
+    function render() {
+      const area = document.getElementById('filtro-area').value;
+      const lista = datos.iniciativas.filter(i => !area || i.area === area);
+      const areas = area ? [area] : [...new Set(datos.iniciativas.map(i => i.area))];
+
+      // Totales de la vista filtrada
+      const totalPlan = lista.reduce((s, i) => s + (i.planAcumuladoNov || 0), 0);
+      const totalCap = lista.reduce((s, i) => s + (i.capturadoNov || 0), 0);
+      const conCaptura = lista.filter(i => (i.capturadoNov || 0) > 0).length;
+      document.getElementById('total-plan').textContent = formato(totalPlan);
+      document.getElementById('total-capturado').textContent = formato(totalCap);
+      document.getElementById('total-iniciativas').textContent = lista.length;
+      document.getElementById('con-captura').textContent = `${conCaptura} con captura registrada`;
+
+      let html = '';
+      areas.forEach(a => {
+        html += `<tr class="grupo"><td colspan="15">${esc(a)}</td></tr>`;
+        lista.filter(i => i.area === a).forEach(i => {
+          const mensual = i.mensual || [];
+          const enlace = `ficha.html?codigo=${encodeURIComponent(i.codigo)}`;
+          html += `
+            <tr>
+              <td class="izq" rowspan="2">
+                <a href="${enlace}">${esc(i.nombre)}</a>
+                <div class="cod">${esc(i.codigo)} · ${esc(i.responsable || 'por confirmar')}</div>
+              </td>
+              <td class="tipo">Plan</td>
+              ${MESES.map(m => celda(valorMes(mensual, m, 'programado'), (m === 'Dic' ? 'cur ' : '') + 'plan')).join('')}
+              ${celda(acumulado(mensual, 'programado'), 'acum plan')}
+            </tr>
+            <tr class="real">
+              <td class="tipo">Real</td>
+              ${MESES.map(m => celda(valorMes(mensual, m, 'capturado'), (m === 'Dic' ? 'cur ' : '') + 'real')).join('')}
+              ${celda(acumulado(mensual, 'capturado'), 'acum real')}
+            </tr>`;
+        });
+      });
+
+      // Fila de total plan por mes (sobre la vista filtrada)
+      html += `<tr class="total"><td class="izq">Total plan</td><td></td>`;
+      html += MESES.map(m => {
+        const suma = lista.reduce((s, i) => s + (valorMes(i.mensual || [], m, 'programado') || 0), 0);
+        return `<td class="${m === 'Dic' ? 'cur' : ''}">${suma ? suma.toLocaleString('es-PE') : '–'}</td>`;
+      }).join('');
+      const sumaAcum = lista.reduce((s, i) => s + (acumulado(i.mensual || [], 'programado') || 0), 0);
+      html += `<td>${sumaAcum ? sumaAcum.toLocaleString('es-PE') : '–'}</td></tr>`;
+
+      document.getElementById('filas').innerHTML = html;
+    }
 
     fetch('datos/iniciativas.json')
       .then(r => r.json())
-      .then(datos => {
-        const lista = datos.iniciativas;
-
-        const totalPlan = lista.reduce((s, i) => s + (i.planAcumuladoNov || 0), 0);
-        const totalCap = lista.reduce((s, i) => s + (i.capturadoNov || 0), 0);
-        const conCaptura = lista.filter(i => (i.capturadoNov || 0) > 0).length;
-
-        document.getElementById('total-plan').textContent = formato(totalPlan);
-        document.getElementById('total-capturado').textContent = formato(totalCap);
-        document.getElementById('total-iniciativas').textContent = lista.length;
-        document.getElementById('con-captura').textContent = `${conCaptura} con captura registrada`;
-
-        document.getElementById('filas').innerHTML = lista.map(i => `
-          <tr>
-            <td>${esc(i.codigo)}</td>
-            <td><a href="ficha.html?codigo=${encodeURIComponent(i.codigo)}">${esc(i.nombre)}</a></td>
-            <td><span class="area">${esc(i.area)}</span></td>
-            <td class="num">${i.planAcumuladoNov == null ? '<span class="sin-datos">por confirmar</span>' : formato(i.planAcumuladoNov)}</td>
-            <td class="num">${i.capturadoNov == null ? '<span class="sin-datos">por confirmar</span>' : formato(i.capturadoNov)}</td>
-          </tr>
-        `).join('');
+      .then(d => {
+        datos = d;
+        const selArea = document.getElementById('filtro-area');
+        [...new Set(d.iniciativas.map(i => i.area))].forEach(a => {
+          const op = document.createElement('option');
+          op.value = a;
+          op.textContent = a;
+          selArea.appendChild(op);
+        });
+        selArea.addEventListener('change', render);
+        render();
       });
   </script>
 </body>
